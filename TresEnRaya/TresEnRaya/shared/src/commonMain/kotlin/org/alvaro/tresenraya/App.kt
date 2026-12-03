@@ -34,6 +34,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.graphics.Color
 import es.maestre.tresenrayanavidad.juego.ResultadoEnum
 import es.maestre.tresenrayanavidad.juego.TurnoEnum
+import org.alvaro.tresenraya.juego.ModoJuego
 import tresenraya.shared.generated.resources.Res
 import tresenraya.shared.generated.resources.cabecera_navidad
 import tresenraya.shared.generated.resources.compose_multiplatform
@@ -50,7 +51,7 @@ fun PantallaPrincipal() {
 
     val juego = remember { GestorJuego() }
     var mensajeAviso by remember { mutableStateOf("") }
-
+    var modoJuego = remember { ModoJuego.JUGADOR }
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(
             modifier = Modifier
@@ -79,6 +80,13 @@ fun PantallaPrincipal() {
                 text = textoEstado(juego.resultado, juego.turno),
                 fontWeight = FontWeight.Bold
             )
+            if(modoJuego == ModoJuego.JUGADOR){
+                Text("Modo: Jugador")
+
+            }else{
+                Text("Modo: Máquina")
+            }
+
 
             for (fila in 0..2) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -91,8 +99,10 @@ fun PantallaPrincipal() {
                                     juego.tablero[posicion] == PosicionEnum.VACIO,
                             onPulsar = {
                                 val fin = juego.jugar(posicion)
-                                if (fin == ResultadoEnum.INICIO) {
+
+                                if (fin == ResultadoEnum.INICIO && modoJuego == ModoJuego.MAQUINA) {
                                     mensajeAviso = ""
+                                    juego.jugarMaquina()
                                 }
                                 else {
                                     mensajeAviso = textoEstado(fin, juego.turno)
@@ -117,7 +127,24 @@ fun PantallaPrincipal() {
                 }) {
                     Text("Reiniciar todo")
                 }
+
             }
+
+            Button(onClick = {
+                modoJuego=juego.cambiarModo(modoJuego)
+                juego.nuevaPartida()
+                mensajeAviso = ""
+            }) {
+                Text("Cambiar modo")
+            }
+
+            Button(onClick = {
+                juego.cambiarSimbolo()
+                mensajeAviso = ""
+            }) {
+                Text("Cambiar Simbolo")
+            }
+
             Spacer(modifier = Modifier.height(8.dp))
 
 

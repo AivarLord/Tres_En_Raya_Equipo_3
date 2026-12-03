@@ -18,7 +18,8 @@ class GestorJuego {
                                     PosicionEnum.VACIO,PosicionEnum.VACIO,PosicionEnum.VACIO,
                                     PosicionEnum.VACIO,PosicionEnum.VACIO,PosicionEnum.VACIO,)
 
-    var turno by mutableStateOf(TurnoEnum.values().random())
+    var turno by mutableStateOf(TurnoEnum.NOEL)
+
 
     var resultado by mutableStateOf(ResultadoEnum.INICIO)
 
@@ -46,6 +47,7 @@ class GestorJuego {
         } else {
             tablero[posicion] = PosicionEnum.NIEVE
         }
+
         //comprobar si hay ganador
         val linea = buscarLineaGanadora(tablero)
         if (linea.isNotEmpty()) {
@@ -82,6 +84,25 @@ class GestorJuego {
         return ResultadoEnum.INICIO
     }
 
+    fun jugarMaquina(){
+        var posicion = generarRandom()
+        var numeroGenerado = false
+
+        while(!numeroGenerado)
+            if(tablero[posicion] != PosicionEnum.VACIO){
+                posicion = generarRandom()
+            }else{
+                numeroGenerado=true
+                jugar(posicion)
+            }
+    }
+
+    fun generarRandom():Int{
+        val random = (0..8).random()
+
+        return random
+    }
+
 
 
     // Dentro de GestorJuego
@@ -110,10 +131,11 @@ class GestorJuego {
             tablero[i] = PosicionEnum.VACIO
         }
         //se inicia la partida con un turno aleatorio
-        turno = TurnoEnum.values().random()
+        turno = TurnoEnum.NOEL
         resultado = ResultadoEnum.INICIO
         lineaGanadora = emptyList()
     }
+
     fun reiniciarTodo() {
         nuevaPartida()
         numVictoriasNoel = 0
@@ -121,6 +143,22 @@ class GestorJuego {
         numEmpates = 0
     }
 
+    fun cambiarModo(modoJuego: ModoJuego): ModoJuego{
+        if(modoJuego== ModoJuego.JUGADOR){
+            return ModoJuego.MAQUINA
+        }else{
+            return ModoJuego.JUGADOR
+        }
+    }
+
+    fun cambiarSimbolo(){
+        if(turno== TurnoEnum.NOEL){
+            turno= TurnoEnum.NIEVE
+        }else{
+            turno= TurnoEnum.NOEL
+        }
+
+    }
 
 
 
