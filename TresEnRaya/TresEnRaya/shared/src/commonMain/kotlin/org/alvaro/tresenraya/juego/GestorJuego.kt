@@ -84,18 +84,77 @@ class GestorJuego {
         return ResultadoEnum.INICIO
     }
 
-    fun jugarMaquina(){
-        var posicion = generarRandom()
-        var numeroGenerado = false
+    fun jugarMaquina() {
+        if (resultado != ResultadoEnum.INICIO) return
 
-        while(!numeroGenerado)
-            if(tablero[posicion] != PosicionEnum.VACIO){
-                posicion = generarRandom()
-            }else{
-                numeroGenerado=true
-                jugar(posicion)
-            }
+        val fichaMaquina = if (turno == TurnoEnum.NOEL) PosicionEnum.NOEL else PosicionEnum.NIEVE
+        val fichaJugador = if (turno == TurnoEnum.NOEL) PosicionEnum.NIEVE else PosicionEnum.NOEL
+
+        val ganadora = buscarJugadaGanadora(fichaMaquina)
+        if (ganadora != -1) {
+            jugar(ganadora)
+            return
+        }
+
+        val bloqueo = buscarJugadaGanadora(fichaJugador)
+        if (bloqueo != -1) {
+            jugar(bloqueo)
+            return
+        }
+
+        if (tablero[4] == PosicionEnum.VACIO) {
+            jugar(4)
+            return
+        }
+
+        if (jugarEsquinaAleatoria()) return
+
+        jugarCasillaLibre()
     }
+
+    private fun buscarJugadaGanadora(ficha: PosicionEnum): Int {
+        for (posicion in 0..8) {
+            if (tablero[posicion] == PosicionEnum.VACIO) {
+                tablero[posicion] = ficha
+                val gana = buscarLineaGanadora(tablero).isNotEmpty()
+                tablero[posicion] = PosicionEnum.VACIO
+                if (gana) return posicion
+            }
+        }
+        return -1
+    }
+
+    private fun jugarEsquinaAleatoria(): Boolean {
+        if (tablero[0] != PosicionEnum.VACIO && tablero[2] != PosicionEnum.VACIO &&
+            tablero[6] != PosicionEnum.VACIO && tablero[8] != PosicionEnum.VACIO) {
+            return false
+        }
+
+        var esquina = -1
+        while (esquina == -1) {
+            val candidata = when ((0..3).random()) {
+                0 -> 0
+                1 -> 2
+                2 -> 6
+                else -> 8
+            }
+            if (tablero[candidata] == PosicionEnum.VACIO) {
+                esquina = candidata
+            }
+        }
+        jugar(esquina)
+        return true
+    }
+
+
+    private fun jugarCasillaLibre() {
+        var posicion = generarRandom()
+        while (tablero[posicion] != PosicionEnum.VACIO) {
+            posicion = generarRandom()
+        }
+        jugar(posicion)
+    }
+
 
     fun generarRandom():Int{
         val random = (0..8).random()
