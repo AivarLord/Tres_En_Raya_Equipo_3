@@ -51,7 +51,7 @@ fun PantallaPrincipal() {
 
     val juego = remember { GestorJuego() }
     var mensajeAviso by remember { mutableStateOf("") }
-    var modoJuego = remember { ModoJuego.JUGADOR }
+    var modoJuego = remember { ModoJuego.MAQUINA }
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(
             modifier = Modifier
@@ -67,7 +67,7 @@ fun PantallaPrincipal() {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "🎅 ${juego.numVictoriasNoel} ⛄ ${juego.numVictoriasNieve} Empates: ${juego.numEmpates}"
+                text = "🎅 ${juego.numVictoriasNoel} 🤖 ${juego.numVictoriasRobot} Empates: ${juego.numEmpates}"
             )
             Image(
                 painter = painterResource(Res.drawable.cabecera_navidad),
@@ -80,12 +80,7 @@ fun PantallaPrincipal() {
                 text = textoEstado(juego.resultado, juego.turno),
                 fontWeight = FontWeight.Bold
             )
-            if(modoJuego == ModoJuego.JUGADOR){
-                Text("Modo: Jugador")
-
-            }else{
-                Text("Modo: Máquina")
-            }
+            Text("Modo: Máquina")
 
 
             for (fila in 0..2) {
@@ -130,21 +125,6 @@ fun PantallaPrincipal() {
 
             }
 
-            Button(onClick = {
-                modoJuego=juego.cambiarModo(modoJuego)
-                juego.nuevaPartida()
-                mensajeAviso = ""
-            }) {
-                Text("Cambiar modo")
-            }
-
-            Button(onClick = {
-                juego.cambiarSimbolo()
-                mensajeAviso = ""
-            }) {
-                Text("Cambiar Simbolo")
-            }
-
             Spacer(modifier = Modifier.height(8.dp))
 
 
@@ -176,7 +156,7 @@ fun PantallaPrincipal() {
 fun simbolo(valor: PosicionEnum): String {
     return when (valor) {
         PosicionEnum.NOEL -> "🎅"
-        PosicionEnum.NIEVE -> "⛄"
+        PosicionEnum.ROBOT -> "🤖"
         PosicionEnum.VACIO -> " "
     }
 }
@@ -184,11 +164,11 @@ fun simbolo(valor: PosicionEnum): String {
 
 
 fun textoEstado(resultado: ResultadoEnum, turno: TurnoEnum): String {
-    if (resultado == ResultadoEnum.GANA_NIEVE) return "¡Han ganado los muñecos de nieve!"
+    if (resultado == ResultadoEnum.GANA_ROBOT) return "¡Han ganado los robots!"
     if (resultado == ResultadoEnum.GANA_NOEL) return "¡Han ganado los papa noel!"
     if (resultado == ResultadoEnum.EMPATE) return "¡Empate!"
     if (turno == TurnoEnum.NOEL) return "Turno de 🎅"
-    return "Turno de ⛄"
+    return "Turno de 🤖"
 }
 
 

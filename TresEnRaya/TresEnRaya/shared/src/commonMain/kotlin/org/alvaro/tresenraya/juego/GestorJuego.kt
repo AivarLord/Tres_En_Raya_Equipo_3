@@ -26,7 +26,7 @@ class GestorJuego {
     var numVictoriasNoel by mutableIntStateOf(0)
         private set
 
-    var numVictoriasNieve by mutableIntStateOf(0)
+    var numVictoriasRobot by mutableIntStateOf(0)
         private set
 
     var numEmpates by mutableIntStateOf(0)
@@ -45,7 +45,7 @@ class GestorJuego {
         if (turno == TurnoEnum.NOEL) {
             tablero[posicion] = PosicionEnum.NOEL
         } else {
-            tablero[posicion] = PosicionEnum.NIEVE
+            tablero[posicion] = PosicionEnum.ROBOT
         }
 
         //comprobar si hay ganador
@@ -56,8 +56,8 @@ class GestorJuego {
                 numVictoriasNoel++
                 resultado = ResultadoEnum.GANA_NOEL
             } else {
-                numVictoriasNieve++
-                resultado = ResultadoEnum.GANA_NIEVE
+                numVictoriasRobot++
+                resultado = ResultadoEnum.GANA_ROBOT
             }
             return resultado
         }
@@ -87,8 +87,8 @@ class GestorJuego {
     fun jugarMaquina() {
         if (resultado != ResultadoEnum.INICIO) return
 
-        val fichaMaquina = if (turno == TurnoEnum.NOEL) PosicionEnum.NOEL else PosicionEnum.NIEVE
-        val fichaJugador = if (turno == TurnoEnum.NOEL) PosicionEnum.NIEVE else PosicionEnum.NOEL
+        val fichaMaquina = if (turno == TurnoEnum.NOEL) PosicionEnum.NOEL else PosicionEnum.ROBOT
+        val fichaJugador = if (turno == TurnoEnum.NOEL) PosicionEnum.ROBOT else PosicionEnum.NOEL
 
         val ganadora = buscarJugadaGanadora(fichaMaquina)
         if (ganadora != -1) {
@@ -182,8 +182,31 @@ class GestorJuego {
         return emptyList()
     }
 
+    fun comprobarEsquinas() : Boolean{
+        var comprobar : Boolean = false
+        if(tablero[0] == PosicionEnum.VACIO || tablero[2] == PosicionEnum.VACIO || tablero[6] == PosicionEnum.VACIO || tablero[8] == PosicionEnum.VACIO){
+            comprobar = true
+        }
+
+        return comprobar
+    }
+
+    fun comprobarEsquina(casilla : PosicionEnum): Boolean{
+        var comprobar = false
+
+        if(casilla == PosicionEnum.VACIO){
+            comprobar = true
+        }
+        return comprobar
+    }
+
+    fun darEsquina() : Int{
+        var posicion : Int  = 0
+        var comprobar : Boolean = false;
 
 
+        return posicion
+    }
 
     fun nuevaPartida() {
         for (i in 0..8) {
@@ -198,32 +221,19 @@ class GestorJuego {
     fun reiniciarTodo() {
         nuevaPartida()
         numVictoriasNoel = 0
-        numVictoriasNieve = 0
+        numVictoriasRobot = 0
         numEmpates = 0
     }
 
-    fun cambiarModo(modoJuego: ModoJuego): ModoJuego{
-        if(modoJuego== ModoJuego.JUGADOR){
-            return ModoJuego.MAQUINA
-        }else{
-            return ModoJuego.JUGADOR
-        }
+    fun numeroRandomEsquina(): Int{
+        val numeroEnRango = (0..8).random()
+
+        return numeroEnRango
     }
 
-    fun cambiarSimbolo(){
-        if(turno== TurnoEnum.NOEL){
-            turno= TurnoEnum.NIEVE
-        }else{
-            turno= TurnoEnum.NOEL
-        }
+    fun numeroRandom(): Int{
+        val numeroEnRango = (0..3).random()
 
+        return numeroEnRango
     }
-
-
-
-
-
-
-
-
 }
